@@ -32,14 +32,15 @@ class ConsistencyTestClass(object):
             ii. log (as info) all lines of code that do not conform to standards
         2. return total number of errors across all tests
         """
+        logger = logging.getLogger(__name__)
         tot_err_cnt = 0
         while self.logs:
             desc, log = self.logs.popitem(last=False)
             err_cnt = len(log)
-            LOGGER.info("* %s: %d error(s) found", desc, err_cnt)
+            logger.info("* %s: %d error(s) found", desc, err_cnt)
             while log:
                 msg = log.popleft()
-                LOGGER.info("  %s", msg)
+                logger.info("  %s", msg)
             tot_err_cnt += err_cnt
         return tot_err_cnt
     ##############
@@ -61,8 +62,7 @@ class ConsistencyTestClass(object):
         test_desc = 'Check for hard tabs'
         self.init_log(test_desc)
         if "\t" in line:
-            self.logs[test_desc].append("%s: %s" % (file_and_line,
-                                                    line.replace("\t", 2*UNIBLOCK)))
+            self.logs[test_desc].append(f"{file_and_line}: {line.replace('\t', 2*UNIBLOCK)}")
 
     ##############
 
@@ -75,10 +75,10 @@ class ConsistencyTestClass(object):
         full_line_len = len(line)
         no_trailing_space_len = len(line.rstrip(" "))
         if no_trailing_space_len < full_line_len:
-            self.logs[test_desc].append("%s: %s" % (file_and_line,
-                                                    line.rstrip(" ") +
-                                                    (full_line_len - no_trailing_space_len) *
-                                                    UNIBLOCK))
+            self.logs[test_desc].append(f"{file_and_line}: " +
+                                        line.rstrip(" ") +
+                                        (full_line_len - no_trailing_space_len) *
+                                        UNIBLOCK)
 
     ##############
 
@@ -91,9 +91,9 @@ class ConsistencyTestClass(object):
         self.init_log(test_desc)
         line_len = len(line.split(comment_char)[0].rstrip(" "))
         if line_len > max_len:
-            self.logs[test_desc].append("%s: %s" % (file_and_line,
-                                                    line[:max_len] +
-                                                    (line_len-max_len) * UNIBLOCK))
+            self.logs[test_desc].append(f"{file_and_line}: " +
+                                        line[:max_len] +
+                                        (line_len-max_len) * UNIBLOCK)
 
     ##############
 
@@ -114,7 +114,7 @@ class ConsistencyTestClass(object):
         line_without_comments = line.split(comment_char)[0].strip(" ")
         if line_without_comments.lower() in statements:
             if line_without_comments not in statements:
-                self.logs[test_desc].append("%s: %s" % (file_and_line, line))
+                self.logs[test_desc].append(f"{file_and_line}: {line}")
 
     ##############
 
@@ -135,7 +135,7 @@ class ConsistencyTestClass(object):
         line_without_comments = line.split(comment_char)[0].strip(" ")
         for bad_statement in statements:
             if line_without_comments.lower().startswith(bad_statement):
-                self.logs[test_desc].append("%s: %s" % (file_and_line, line_without_comments))
+                self.logs[test_desc].append(f"{file_and_line}: {line_without_comments}")
                 break
 
     ##############
@@ -147,7 +147,7 @@ class ConsistencyTestClass(object):
         test_desc = 'Check for double quotes in statements'
         self.init_log(test_desc)
         if '"' in line:
-            self.logs[test_desc].append("%s: %s" % (file_and_line, line))
+            self.logs[test_desc].append(f"{file_and_line}: {line}")
 
     ##############
 
@@ -166,7 +166,7 @@ class ConsistencyTestClass(object):
         operators = ['.ge.', '.gt.', '.le.', '.lt.', '.eq.', '.ne.']
         for operator in operators:
             if operator in line:
-                self.logs[test_desc].append("%s: %s" % (file_and_line, line))
+                self.logs[test_desc].append(f"{file_and_line}: {line}")
                 break
 
     ##############
@@ -200,7 +200,7 @@ class ConsistencyTestClass(object):
         regex = r'(?<!\w)\d+\.(\d+[eE]([+-])?)?\d+(?!\d+|_|[eE])'
         valid = re.compile(regex)
         if valid.search(line_without_comments):
-            self.logs[test_desc].append("%s: %s" % (file_and_line, line))
+            self.logs[test_desc].append(f"{file_and_line}: {line}")
 
 ##############
 
@@ -241,7 +241,7 @@ if __name__ == "__main__":
             for thisline in fortran_file.readlines():
                 line_without_cr = thisline.rstrip("\n")
                 line_cnt = line_cnt + 1
-                file_and_line_number = "%s:%d" % (thisfile, line_cnt)
+                file_and_line_number = f"{thisfile}:{line_cnt}"
                 Tests.check_for_hard_tabs(file_and_line_number, line_without_cr)
                 Tests.check_for_trailing_whitespace(file_and_line_number, line_without_cr)
                 Tests.check_line_length(file_and_line_number, line_without_cr)
@@ -261,7 +261,7 @@ if __name__ == "__main__":
             for thisline in python_file.readlines():
                 line_without_cr = thisline.rstrip("\n")
                 line_cnt = line_cnt + 1
-                file_and_line_number = "%s:%d" % (thisfile, line_cnt)
+                file_and_line_number = f"{thisfile}:{line_cnt}"
                 Tests.check_for_hard_tabs(file_and_line_number, line_without_cr)
                 Tests.check_for_trailing_whitespace(file_and_line_number, line_without_cr)
     PYTHON_ERROR_COUNT = Tests.process()

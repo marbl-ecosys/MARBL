@@ -106,23 +106,19 @@ def _reduce_to_matching_variables(ds_base, ds_new):
         # (a) Are they the same type?
         if ds_base[var].dtype != ds_new[var].dtype:
             err_messages.append(
-                "Variable is {} in baseline and {} in new file".format(
-                    ds_base[var].dtype, ds_new[var].dtype
-                )
+                f"Variable is {ds_base[var].dtype} in baseline and {ds_new[var].dtype} in new file"
             )
         # (b) Do the dimension names match?
         if ds_base[var].dims != ds_new[var].dims:
             err_messages.append(
-                "Baseline dimensions are {} and new file dimensions are {}".format(
-                    ds_base[var].dims, ds_new[var].dims
-                )
+                f"Baseline dimensions are {ds_base[var].dims} and new file dimensions are "
+                f"{ds_new[var].dims}"
             )
         # (c) Do the dimension sizes match?
         if ds_base[var].data.shape != ds_new[var].data.shape:
             err_messages.append(
-                "Baseline dimensions are {} and new file dimensions are {}".format(
-                    ds_base[var].data.shape, ds_new[var].data.shape
-                )
+                f"Baseline dimensions are {ds_base[var].data.shape} and new file dimensions are "
+                f"{ds_new[var].data.shape}"
             )
 
         # Report errors
@@ -208,7 +204,7 @@ def _variable_check_loose(ds_base, ds_new, rtol, atol, thres):
                            False)):
             error_checking['messages'].append(
                 'Baseline is 0 at some indices where abs value ' +
-                'of new data is larger than {}'.format(atol))
+                f'of new data is larger than {atol}')
 
         # (3i) Compare everywhere that 0 < |baseline| <= thres
         base_data = np.where((ds_base[var].data[mask] != 0) &
@@ -219,8 +215,8 @@ def _variable_check_loose(ds_base, ds_new, rtol, atol, thres):
                             conversion_factor*ds_new[var].data[mask], 0)
         abs_err = np.abs(new_data - base_data)
         if np.any(abs_err > atol):
-            error_checking['messages'].append("Max absolute error ({}) exceeds {}".format(
-                np.max(abs_err), atol))
+            error_checking['messages'].append(
+                f"Max absolute error ({np.max(abs_err)}) exceeds {atol}")
 
         # (3ii) Compare everywhere that |baseline| is > thres
         base_data = np.where(np.abs(ds_base[var].data[mask]) > thres,
@@ -233,13 +229,13 @@ def _variable_check_loose(ds_base, ds_new, rtol, atol, thres):
         if np.any(rel_err > rtol):
             if rtol == 0:
                 abs_err = np.abs(new_data - base_data)
-                error_checking['messages'].append("Values are not the same everywhere\n{}".format(
-                    "    Max relative error: {}\n    Max absolute error: {}".format(
-                        np.max(rel_err), np.max(abs_err))
-                ))
+                error_checking['messages'].append(
+                    "Values are not the same everywhere\n"
+                    f"    Max relative error: {np.max(rel_err)}\n"
+                    f"    Max absolute error: {np.max(abs_err)}")
             else:
-                error_checking['messages'].append("Max relative error ({}) exceeds {}".format(
-                    np.max(rel_err), rtol))
+                error_checking['messages'].append(
+                    f"Max relative error ({np.max(rel_err)}) exceeds {rtol}")
 
         error_checking['var_check_count'] += _report_errs(var, error_checking['messages'])
 
@@ -329,7 +325,7 @@ if __name__ == "__main__":
 
     args = _parse_args()
     ds_base_in, ds_new_in = _open_files(args.baseline, args.new_file)
-    loose_check = (args.strict == 'loose')
+    loose_check = args.strict == 'loose'
     if loose_check:
         rtol_loc = args.rtol
         atol_loc = args.atol

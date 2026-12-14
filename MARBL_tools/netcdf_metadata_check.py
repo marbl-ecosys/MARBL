@@ -28,6 +28,11 @@ optional arguments:
                         Unit system for parameter values (default: cgs)
 """
 
+import logging
+import os
+import sys
+import xarray as xr
+
 ##################
 
 def _parse_args():
@@ -35,6 +40,8 @@ def _parse_args():
     """
 
     import argparse
+
+    marbl_root = _get_marbl_root()
 
     parser = argparse.ArgumentParser(description="Compare metadata in netCDF file to a JSON file",
                                      formatter_class=argparse.ArgumentDefaultsHelpFormatter)
@@ -83,15 +90,14 @@ def _parse_args():
 
 ##################
 
-if __name__ == "__main__":
-    import logging
-    import os
-    import sys
-    import xarray as xr
+def _get_marbl_root():
+    return os.path.abspath(os.path.join(os.path.dirname(sys.argv[0]), ".."))
 
+##################
+
+if __name__ == "__main__":
     # We need marbl_root in python path so we can import MARBL_tools from generate_settings_file()
-    marbl_root = os.path.abspath(os.path.join(os.path.dirname(sys.argv[0]), ".."))
-    sys.path.append(marbl_root)
+    sys.path.append(_get_marbl_root())
     from MARBL_tools import MARBL_settings_class, MARBL_diagnostics_class, abort, LogFormatter
 
     # Set up logging

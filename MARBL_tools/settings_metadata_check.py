@@ -18,6 +18,11 @@ optional arguments:
 
 """
 
+import logging
+import os
+import sys
+import yaml
+
 ##################
 
 def _parse_args():
@@ -25,6 +30,8 @@ def _parse_args():
     """
 
     import argparse
+
+    marbl_root = _get_marbl_root()
 
     desc = "Compare metadata from MARBL settings to a JSON file"
     parser = argparse.ArgumentParser(description=desc,
@@ -52,15 +59,14 @@ def _parse_args():
 
 ##################
 
-if __name__ == "__main__":
-    import logging
-    import os
-    import sys
-    import yaml
+def _get_marbl_root():
+    return os.path.abspath(os.path.join(os.path.dirname(sys.argv[0]), ".."))
 
+##################
+
+if __name__ == "__main__":
     # We need marbl_root in python path so we can import MARBL_tools from generate_settings_file()
-    marbl_root = os.path.abspath(os.path.join(os.path.dirname(sys.argv[0]), ".."))
-    sys.path.append(marbl_root)
+    sys.path.append(_get_marbl_root())
     from MARBL_tools import MARBL_settings_class, LogFormatter, abort
 
     # Set up logging
