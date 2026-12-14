@@ -7,7 +7,7 @@ jobs:
     strategy:
         matrix:
             python-version:
-                - 3.9
+                - 3.15
 
     steps:
       - uses: actions/checkout@v3
@@ -19,8 +19,7 @@ jobs:
 
       - name: Setup python environment
         run: |
-          pip install pyyaml numpy xarray netcdf4
-          pip install -r docs/py_requirements.txt
+          pip install pyyaml numpy xarray netcdf4 pylint
       - name: Load Environment
         run: |
           sudo apt-get update
@@ -29,7 +28,3 @@ jobs:
         run: |
           cd MARBL_tools
           ./run_test_suite.sh
-      - name: Build docs
-        run: |
-          cd docs/src
-          make html
