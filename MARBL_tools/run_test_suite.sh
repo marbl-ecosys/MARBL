@@ -38,7 +38,8 @@ RESULTS_CACHE=${MARBL_ROOT}/MARBL_tools/.test_suite.cache
 FAILURE_CACHE=${MARBL_ROOT}/MARBL_tools/.test_suite.failures.cache
 TEST_CNT=0
 FAIL_CNT=0
-GEN_BASELINES=0
+ONLY_CNT=0
+SKIP_CNT=0
 echo "Test Results:" > ${RESULTS_CACHE}
 echo "Failed Tests:" > ${FAILURE_CACHE}
 
@@ -46,10 +47,52 @@ echo "Failed Tests:" > ${FAILURE_CACHE}
 # Parse commandline arguments #
 ###############################
 
+# Default Values
+GEN_BASELINES=0
+CONFIG_CHECK=1
+BUILD_CHECK=1
+RUN_CHECK=1
+MPI_CHECK=1
 while [ $# -gt 0 ]; do
   case "$1" in
     "--update-baselines")
       GEN_BASELINES=1
+    ;;
+    "--only-check-config")
+      CONFIG_CHECK=1
+      BUILD_CHECK=0
+      RUN_CHECK=0
+      ONLY_CNT=$((ONLY_CNT+1))
+    ;;
+    "--only-check-build")
+      CONFIG_CHECK=0
+      BUILD_CHECK=1
+      RUN_CHECK=0
+      ONLY_CNT=$((ONLY_CNT+1))
+    ;;
+    "--only-check-run")
+      CONFIG_CHECK=0
+      BUILD_CHECK=0
+      RUN_CHECK=1
+      ONLY_CNT=$((ONLY_CNT+1))
+    ;;
+    "--no-config-check")
+      CONFIG_CHECK=0
+      SKIP_CNT=$((SKIP_CNT+1))
+    ;;
+    "--no-build-check")
+      BUILD_CHECK=0
+      SKIP_CNT=$((SKIP_CNT+1))
+    ;;
+    "--no-run-check")
+      RUN_CHECK=0
+      SKIP_CNT=$((SKIP_CNT+1))
+    ;;
+    "--no-mpi-check")
+      # Do not increment SKIP_CNT for this one because
+      # it is a subset of RUN_CHECK so it's okay to use
+      # --only-check-run --no-mpi-check
+      MPI_CHECK=0
     ;;
     "-h" | "--help" )
       echo "Use --update-baselines to generate new baselines for comparison tests."
@@ -62,6 +105,18 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+
+if [ ${ONLY_CNT} -gt 1 ]; then
+  echo "ERROR: can not specify more than one '--only-check-*' flag!"
+  exit 1
+fi
+
+if [[ ${ONLY_CNT} -gt 0 ]] && [[ ${SKIP_CNT} -gt 0 ]]; then
+  echo "ERROR: can not combine '--only-check-*' and '--no-*-check' flags"
+  echo "       (except the --no-mpi-check, which may be used with --only-check-run)"
+  exit 1
+fi
+
 if [ ${GEN_BASELINES} -eq 1 ]; then
   echo "Baselines will be updated before comparison is done"
 fi
@@ -70,82 +125,89 @@ fi
 # TESTS #
 #########
 
-# Code consistency check
-cd ${MARBL_ROOT}/MARBL_tools
-(set -x ; ./code_consistency.py)
-STATUS=$(check_return $?)
-print_status "CodeConsistency.py" >> ${RESULTS_CACHE}
-
-# Run pylint (if installed)
-command -v pylint 2>&1 > /dev/null
-if [ $? -eq 0 ]; then
+if [ ${CONFIG_CHECK} -eq 1 ]; then
+  # Code consistency check
   cd ${MARBL_ROOT}/MARBL_tools
-  (set -x ; pylint --rcfile=pylintrc code_consistency.py netcdf_comparison.py \
-                                     netcdf_metadata_check.py settings_metadata_check.py)
+  (set -x ; ./code_consistency.py)
   STATUS=$(check_return $?)
-  print_status "pylint" >> ${RESULTS_CACHE}
+  print_status "CodeConsistency.py" >> ${RESULTS_CACHE}
+
+  # Run pylint (if installed)
+  command -v pylint 2>&1 > /dev/null
+  if [ $? -eq 0 ]; then
+    cd ${MARBL_ROOT}/MARBL_tools
+    (set -x ; pylint --rcfile=pylintrc code_consistency.py netcdf_comparison.py \
+                                      netcdf_metadata_check.py settings_metadata_check.py)
+    STATUS=$(check_return $?)
+    print_status "pylint" >> ${RESULTS_CACHE}
+  fi
+
+  # Convert YAML to JSON
+  cd ${MARBL_ROOT}/MARBL_tools
+  (set -x ; ./yaml_to_json.py)
+  STATUS=$(check_return $?)
+  print_status "yaml_to_json.py" >> ${RESULTS_CACHE}
+
+  # Check to see if JSON changed
+  cd ${MARBL_ROOT}/defaults/json
+  (set -x ; git diff --exit-code .)
+  STATUS=$(check_return $?)
+  print_status "JSON is unchanged" >> ${RESULTS_CACHE}
+
+  # Generate settings files from every JSON file (python)
+  cd ${MARBL_ROOT}/MARBL_tools
+  (set -x ; ./MARBL_generate_settings_file.py)
+  STATUS=$(check_return $?)
+  print_status "MARBL_generate_settings_file.py" >> ${RESULTS_CACHE}
+  for shortname in cesm2.0 cesm2.1 cesm2.1+cocco latest latest+cocco latest+4p2z; do
+    (set -x ; ./MARBL_generate_settings_file.py -f ${MARBL_ROOT}/defaults/json/settings_${shortname}.json -o marbl_${shortname}.settings)
+    STATUS=$(check_return $?)
+    print_status "MARBL_generate_settings_file.py (${shortname})" >> ${RESULTS_CACHE}
+  done
+
+  # Test MARBL_generate_diagnostics_file.py
+  cd ${MARBL_ROOT}/MARBL_tools
+  (set -x ; ./MARBL_generate_diagnostics_file.py --diag-mode none -o marbl.diags.none)
+  STATUS=$(check_return $?)
+  print_status "MARBL_generate_diagnostics_file.py --diag-mode none -o marbl.diags.none" >> ${RESULTS_CACHE}
+  (set -x ; ./MARBL_generate_diagnostics_file.py --diag-mode minimal -o marbl.diags.minimal)
+  STATUS=$(check_return $?)
+  print_status "MARBL_generate_diagnostics_file.py --diag-mode minimal -o marbl.diags.minimal" >> ${RESULTS_CACHE}
+  (set -x ; ./MARBL_generate_diagnostics_file.py --diag-mode cmip7 -o marbl.diags.cmip7)
+  STATUS=$(check_return $?)
+  print_status "MARBL_generate_diagnostics_file.py --diag-mode cmip7 -o marbl.diags.cmip7" >> ${RESULTS_CACHE}
+  (set -x ; ./MARBL_generate_diagnostics_file.py)
+  STATUS=$(check_return $?)
+  print_status "MARBL_generate_diagnostics_file.py" >> ${RESULTS_CACHE}
 fi
 
-# Convert YAML to JSON
-cd ${MARBL_ROOT}/MARBL_tools
-(set -x ; ./yaml_to_json.py)
-STATUS=$(check_return $?)
-print_status "yaml_to_json.py" >> ${RESULTS_CACHE}
-
-# Check to see if JSON changed
-cd ${MARBL_ROOT}/defaults/json
-(set -x ; git diff --exit-code .)
-STATUS=$(check_return $?)
-print_status "JSON is unchanged" >> ${RESULTS_CACHE}
-
-# Generate settings files from every JSON file (python)
-cd ${MARBL_ROOT}/MARBL_tools
-(set -x ; ./MARBL_generate_settings_file.py)
-STATUS=$(check_return $?)
-print_status "MARBL_generate_settings_file.py" >> ${RESULTS_CACHE}
-for shortname in cesm2.0 cesm2.1 cesm2.1+cocco latest latest+cocco latest+4p2z; do
-  (set -x ; ./MARBL_generate_settings_file.py -f ${MARBL_ROOT}/defaults/json/settings_${shortname}.json -o marbl_${shortname}.settings)
+if [ ${BUILD_CHECK} -eq 1 ]; then
+  # Clean Fortran Code
+  cd ${MARBL_ROOT}/tests/driver_src
+  (set -x ; make clean)
   STATUS=$(check_return $?)
-  print_status "MARBL_generate_settings_file.py (${shortname})" >> ${RESULTS_CACHE}
-done
+  print_status "make clean" >> ${RESULTS_CACHE}
 
-# Test MARBL_generate_diagnostics_file.py
-cd ${MARBL_ROOT}/MARBL_tools
-(set -x ; ./MARBL_generate_diagnostics_file.py --diag-mode none -o marbl.diags.none)
-STATUS=$(check_return $?)
-print_status "MARBL_generate_diagnostics_file.py --diag-mode none -o marbl.diags.none" >> ${RESULTS_CACHE}
-(set -x ; ./MARBL_generate_diagnostics_file.py --diag-mode minimal -o marbl.diags.minimal)
-STATUS=$(check_return $?)
-print_status "MARBL_generate_diagnostics_file.py --diag-mode minimal -o marbl.diags.minimal" >> ${RESULTS_CACHE}
-(set -x ; ./MARBL_generate_diagnostics_file.py --diag-mode cmip7 -o marbl.diags.cmip7)
-STATUS=$(check_return $?)
-print_status "MARBL_generate_diagnostics_file.py --diag-mode cmip7 -o marbl.diags.cmip7" >> ${RESULTS_CACHE}
-(set -x ; ./MARBL_generate_diagnostics_file.py)
-STATUS=$(check_return $?)
-print_status "MARBL_generate_diagnostics_file.py" >> ${RESULTS_CACHE}
-
-# Clean Fortran Code
-cd ${MARBL_ROOT}/tests/driver_src
-(set -x ; make clean)
-STATUS=$(check_return $?)
-print_status "make clean" >> ${RESULTS_CACHE}
-
-# Build libmarbl.a
-cd ${MARBL_ROOT}/tests/bld_tests
-(set -x ; ./bld_lib.py --no_pause)
-STATUS=$(check_return $?)
-print_status "bld_lib.py --no_pause" >> ${RESULTS_CACHE}
-
-# Build stand-alone executable (only if library built successfully)
-if [ "${STATUS}" == "PASS" ]; then
+  # Build libmarbl.a
   cd ${MARBL_ROOT}/tests/bld_tests
-  (set -x ; ./bld_exe.py --no_pause)
+  (set -x ; ./bld_lib.py --no_pause)
   STATUS=$(check_return $?)
-  print_status "bld_exe.py --no_pause" >> ${RESULTS_CACHE}
+  print_status "bld_lib.py --no_pause" >> ${RESULTS_CACHE}
+
+  # Build stand-alone executable (only if library built successfully)
+  if [ "${STATUS}" == "PASS" ]; then
+    cd ${MARBL_ROOT}/tests/bld_tests
+    (set -x ; ./bld_exe.py --no_pause)
+    STATUS=$(check_return $?)
+    print_status "bld_exe.py --no_pause" >> ${RESULTS_CACHE}
+  fi
+else
+  STATUS=PASS
 fi
 
-# Only test Fortran executable if build was successful
-if [ "${STATUS}" == "PASS" ]; then
+# Only test Fortran executable if build was successful (or skipped)
+# And user does not want to skip these tests
+if [[ ${RUN_CHECK} -eq 1 ]] && [[ "${STATUS}" == "PASS" ]]; then
   # get_put unit test
   cd ${MARBL_ROOT}/tests/unit_tests/get_put
   (set -x ; ./get_put.py)
@@ -435,11 +497,13 @@ if [ "${STATUS}" == "PASS" ]; then
   STATUS=$(check_return $?)
   print_status "available_output.py" >> ${RESULTS_CACHE}
 
-  # Initialize MARBL (with MPI)
-  cd ${MARBL_ROOT}/tests/regression_tests/init
-  (set -x ; ./init.py --mpitasks 2)
-  STATUS=$(check_return $?)
-  print_status "init.py --mpitasks 2" >> ${RESULTS_CACHE}
+  if [ ${MPI_CHECK} -eq 1 ]; then
+    # Initialize MARBL (with MPI)
+    cd ${MARBL_ROOT}/tests/regression_tests/init
+    (set -x ; ./init.py --mpitasks 2)
+    STATUS=$(check_return $?)
+    print_status "init.py --mpitasks 2" >> ${RESULTS_CACHE}
+  fi
 fi
 
 echo "----"

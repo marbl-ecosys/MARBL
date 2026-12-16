@@ -8,6 +8,10 @@ jobs:
         matrix:
             python-version:
                 - 3.15
+            test-options:
+                - --only-check-config
+                - --only-check-build
+                - --only-check-run
 
     steps:
       - uses: actions/checkout@v3
@@ -17,14 +21,18 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Setup python environment
-        run: |
-          pip install pyyaml numpy xarray netcdf4 pylint
       - name: Load Environment
         run: |
           sudo apt-get update
           sudo apt install make gfortran netcdf-bin libnetcdf-dev libnetcdff-dev openmpi-bin libopenmpi-dev
+          printenv
+
+      - name: Setup python environment
+        run: |
+          pip install pyyaml numpy xarray netcdf4 pylint
+
       - name: Run Test Suite
         run: |
           cd MARBL_tools
-          ./run_test_suite.sh
+          gfortran --version
+          ./run_test_suite.sh ${{ matrix.test-options }}
