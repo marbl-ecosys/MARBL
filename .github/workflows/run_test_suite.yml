@@ -4,6 +4,9 @@ jobs:
   MARBL-Testing:
     runs-on: ubuntu-latest
 
+    env:
+        MARBL_FCFLAGS: -fno-tree-vectorize
+
     strategy:
         matrix:
             python-version:
