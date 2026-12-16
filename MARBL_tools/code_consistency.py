@@ -61,8 +61,9 @@ class ConsistencyTestClass(object):
         """
         test_desc = 'Check for hard tabs'
         self.init_log(test_desc)
-        if "\t" in line:
-            self.logs[test_desc].append(f"{file_and_line}: {line.replace('\t', 2*UNIBLOCK)}")
+        tab="\t"
+        if tab in line:
+            self.logs[test_desc].append(f"{file_and_line}: {line.replace(tab, 2*UNIBLOCK)}")
 
     ##############
 
