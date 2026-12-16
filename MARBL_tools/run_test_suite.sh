@@ -34,6 +34,7 @@ function print_status() {
 ###############
 
 MARBL_ROOT=`(cd ..; pwd -P)`
+MARBL_INPUTDIR="${MARBL_ROOT}/tests/input_files"
 RESULTS_CACHE=${MARBL_ROOT}/MARBL_tools/.test_suite.cache
 FAILURE_CACHE=${MARBL_ROOT}/MARBL_tools/.test_suite.failures.cache
 TEST_CNT=0
@@ -226,7 +227,7 @@ if [[ ${RUN_CHECK} -eq 1 ]] && [[ "${STATUS}" == "PASS" ]]; then
   STATUS=$(check_return $?)
   print_status "init.py" >> ${RESULTS_CACHE}
   # Initialize MARBL with settings from tests/input_files/settings/
-  for settingsfile in `find ${MARBL_ROOT}/tests/input_files/settings -type f`; do
+  for settingsfile in `find ${MARBL_INPUTDIR}/settings -type f`; do
     if [ "`basename $settingsfile`" == "marbl_with_ladjust_bury_coeff.settings" ]; then
       continue
     fi
@@ -245,7 +246,7 @@ if [[ ${RUN_CHECK} -eq 1 ]] && [[ "${STATUS}" == "PASS" ]]; then
 
       if [ "${STATUS}" == "PASS" ]; then
         cd ${MARBL_ROOT}/MARBL_tools/
-        (set -x ; ./settings_metadata_check.py -f ../defaults/json/settings_${shortname}.json)
+        (set -x ; ./settings_metadata_check.py -f ${MARBL_ROOT}/defaults/json/settings_${shortname}.json)
         STATUS=$(check_return $?)
         print_status "Compare settings metadata (${shortname})" >> ${RESULTS_CACHE}
       fi
@@ -273,7 +274,7 @@ if [[ ${RUN_CHECK} -eq 1 ]] && [[ "${STATUS}" == "PASS" ]]; then
   if [ "${STATUS}" == "PASS" ]; then
     cd ${MARBL_ROOT}/MARBL_tools
     # Compare netCDF output to baseline
-    BASE_ROOT=${MARBL_ROOT}/tests/input_files/baselines
+    BASE_ROOT=${MARBL_INPUTDIR}/baselines
     HIST_ROOT=${MARBL_ROOT}/tests/regression_tests/call_compute_subroutines
     BASELINE=${BASE_ROOT}/call_compute_subroutines.history.nc
     if [ ${GEN_BASELINES} -eq 1 ]; then
@@ -291,14 +292,14 @@ if [[ ${RUN_CHECK} -eq 1 ]] && [[ "${STATUS}" == "PASS" ]]; then
 
   # Initialize MARBL (with 4p2z), compute surface fluxes and interior tendencies
   cd ${MARBL_ROOT}/tests/regression_tests/call_compute_subroutines
-  (set -x ; ./call_compute_subroutines.py -s ${MARBL_ROOT}/tests/input_files/settings/marbl_with_4p2z_cgs.settings)
+  (set -x ; ./call_compute_subroutines.py -s ${MARBL_INPUTDIR}/settings/marbl_with_4p2z_cgs.settings)
   STATUS=$(check_return $?)
-  print_status "call_compute_subroutines.py -s ${MARBL_ROOT}/tests/input_files/settings/marbl_with_4p2z_cgs.settings" >> ${RESULTS_CACHE}
+  print_status "call_compute_subroutines.py -s ${MARBL_INPUTDIR}/settings/marbl_with_4p2z_cgs.settings" >> ${RESULTS_CACHE}
 
   if [ "${STATUS}" == "PASS" ]; then
     # Compare netCDF output to baseline
     cd ${MARBL_ROOT}/MARBL_tools
-    BASE_ROOT=${MARBL_ROOT}/tests/input_files/baselines
+    BASE_ROOT=${MARBL_INPUTDIR}/baselines
     HIST_ROOT=${MARBL_ROOT}/tests/regression_tests/call_compute_subroutines
     BASELINE=${BASE_ROOT}/call_compute_subroutines.history_4p2z.nc
     if [ ${GEN_BASELINES} -eq 1 ]; then
@@ -309,20 +310,20 @@ if [[ ${RUN_CHECK} -eq 1 ]] && [[ "${STATUS}" == "PASS" ]]; then
     print_status "netCDF Comparison (1 inst (cgs, 4p2z) vs baseline (cgs, 4p2z))" >> ${RESULTS_CACHE}
 
     # Compare netCDF metadata to JSON file
-    (set -x ; ./netcdf_metadata_check.py -s ../tests/input_files/settings/marbl_with_4p2z_cgs.settings -f ../defaults/json/settings_latest+4p2z.json)
+    (set -x ; ./netcdf_metadata_check.py -s ${MARBL_INPUTDIR}/settings/marbl_with_4p2z_cgs.settings -f ${MARBL_ROOT}/defaults/json/settings_latest+4p2z.json)
     STATUS=$(check_return $?)
     print_status "netCDF metadata check (4p2z)" >> ${RESULTS_CACHE}
   fi
 
   # Initialize MARBL (with 4p2z), compute surface fluxes and interior tendencies in mks instead of cgs
   cd ${MARBL_ROOT}/tests/regression_tests/call_compute_subroutines
-  (set -x ; ./call_compute_subroutines.py -s ${MARBL_ROOT}/tests/input_files/settings/marbl_with_4p2z_mks.settings -u mks)
+  (set -x ; ./call_compute_subroutines.py -s ${MARBL_INPUTDIR}/settings/marbl_with_4p2z_mks.settings -u mks)
   STATUS=$(check_return $?)
-  print_status "call_compute_subroutines.py -s ${MARBL_ROOT}/tests/input_files/settings/marbl_with_4p2z_mks.settings -u mks" >> ${RESULTS_CACHE}
+  print_status "call_compute_subroutines.py -s ${MARBL_INPUTDIR}/settings/marbl_with_4p2z_mks.settings -u mks" >> ${RESULTS_CACHE}
 
   if [ "${STATUS}" == "PASS" ]; then
     cd ${MARBL_ROOT}/MARBL_tools
-    BASE_ROOT=${MARBL_ROOT}/tests/input_files/baselines
+    BASE_ROOT=${MARBL_INPUTDIR}/baselines
     HIST_ROOT=${MARBL_ROOT}/tests/regression_tests/call_compute_subroutines
     BASELINE=${BASE_ROOT}/call_compute_subroutines.history_4p2z.nc
     (set -x ; ./netcdf_comparison.py -b ${BASELINE} -n ${HIST_ROOT}/history_1inst.nc --strict loose)
@@ -332,14 +333,14 @@ if [[ ${RUN_CHECK} -eq 1 ]] && [[ "${STATUS}" == "PASS" ]]; then
 
   # Initialize MARBL (with abio tracers), compute surface fluxes and interior tendencies
   cd ${MARBL_ROOT}/tests/regression_tests/call_compute_subroutines
-  (set -x ; ./call_compute_subroutines.py -s ${MARBL_ROOT}/tests/input_files/settings/marbl_with_abio_only.settings)
+  (set -x ; ./call_compute_subroutines.py -s ${MARBL_INPUTDIR}/settings/marbl_with_abio_only.settings)
   STATUS=$(check_return $?)
-  print_status "call_compute_subroutines.py -s ${MARBL_ROOT}/tests/input_files/settings/marbl_with_abio_only.settings" >> ${RESULTS_CACHE}
+  print_status "call_compute_subroutines.py -s ${MARBL_INPUTDIR}/settings/marbl_with_abio_only.settings" >> ${RESULTS_CACHE}
 
   if [ "${STATUS}" == "PASS" ]; then
     # Compare netCDF output to baseline
     cd ${MARBL_ROOT}/MARBL_tools
-    BASE_ROOT=${MARBL_ROOT}/tests/input_files/baselines
+    BASE_ROOT=${MARBL_INPUTDIR}/baselines
     HIST_ROOT=${MARBL_ROOT}/tests/regression_tests/call_compute_subroutines
     BASELINE=${BASE_ROOT}/call_compute_subroutines.history_with_abio_only.nc
     if [ ${GEN_BASELINES} -eq 1 ]; then
@@ -350,20 +351,20 @@ if [[ ${RUN_CHECK} -eq 1 ]] && [[ "${STATUS}" == "PASS" ]]; then
     print_status "netCDF Comparison (1 inst (cgs, with abio) vs baseline (cgs, with abio))" >> ${RESULTS_CACHE}
 
     # Compare netCDF metadata to JSON file
-    (set -x ; ./netcdf_metadata_check.py -s ../tests/input_files/settings/marbl_with_abio_only.settings)
+    (set -x ; ./netcdf_metadata_check.py -s ${MARBL_INPUTDIR}/settings/marbl_with_abio_only.settings)
     STATUS=$(check_return $?)
     print_status "netCDF metadata check (abio only)" >> ${RESULTS_CACHE}
   fi
 
   # Initialize MARBL (with abio tracers), compute surface fluxes and interior tendencies in mks instead of cgs
   cd ${MARBL_ROOT}/tests/regression_tests/call_compute_subroutines
-  (set -x ; ./call_compute_subroutines.py -s ${MARBL_ROOT}/tests/input_files/settings/marbl_with_abio_only.settings -u mks)
+  (set -x ; ./call_compute_subroutines.py -s ${MARBL_INPUTDIR}/settings/marbl_with_abio_only.settings -u mks)
   STATUS=$(check_return $?)
-  print_status "call_compute_subroutines.py -s ${MARBL_ROOT}/tests/input_files/settings/marbl_with_abio_only.settings -u mks" >> ${RESULTS_CACHE}
+  print_status "call_compute_subroutines.py -s ${MARBL_INPUTDIR}/settings/marbl_with_abio_only.settings -u mks" >> ${RESULTS_CACHE}
 
   if [ "${STATUS}" == "PASS" ]; then
     cd ${MARBL_ROOT}/MARBL_tools
-    BASE_ROOT=${MARBL_ROOT}/tests/input_files/baselines
+    BASE_ROOT=${MARBL_INPUTDIR}/baselines
     HIST_ROOT=${MARBL_ROOT}/tests/regression_tests/call_compute_subroutines
     BASELINE=${BASE_ROOT}/call_compute_subroutines.history_with_abio_only.nc
     (set -x ; ./netcdf_comparison.py -b ${BASELINE} -n ${HIST_ROOT}/history_1inst.nc --strict loose)
@@ -373,14 +374,14 @@ if [[ ${RUN_CHECK} -eq 1 ]] && [[ "${STATUS}" == "PASS" ]]; then
 
   # Initialize MARBL (with ciso tracers), compute surface fluxes and interior tendencies
   cd ${MARBL_ROOT}/tests/regression_tests/call_compute_subroutines
-  (set -x ; ./call_compute_subroutines.py -s ${MARBL_ROOT}/tests/input_files/settings/marbl_with_ciso.settings)
+  (set -x ; ./call_compute_subroutines.py -s ${MARBL_INPUTDIR}/settings/marbl_with_ciso.settings)
   STATUS=$(check_return $?)
-  print_status "call_compute_subroutines.py -s ${MARBL_ROOT}/tests/input_files/settings/marbl_with_ciso.settings" >> ${RESULTS_CACHE}
+  print_status "call_compute_subroutines.py -s ${MARBL_INPUTDIR}/settings/marbl_with_ciso.settings" >> ${RESULTS_CACHE}
 
   if [ "${STATUS}" == "PASS" ]; then
     # Compare netCDF output to baseline
     cd ${MARBL_ROOT}/MARBL_tools
-    BASE_ROOT=${MARBL_ROOT}/tests/input_files/baselines
+    BASE_ROOT=${MARBL_INPUTDIR}/baselines
     HIST_ROOT=${MARBL_ROOT}/tests/regression_tests/call_compute_subroutines
     BASELINE=${BASE_ROOT}/call_compute_subroutines.history_with_ciso.nc
     if [ ${GEN_BASELINES} -eq 1 ]; then
@@ -391,20 +392,20 @@ if [[ ${RUN_CHECK} -eq 1 ]] && [[ "${STATUS}" == "PASS" ]]; then
     print_status "netCDF Comparison (1 inst (cgs, with ciso) vs baseline (cgs, with ciso))" >> ${RESULTS_CACHE}
 
     # Compare netCDF metadata to JSON file
-    (set -x ; ./netcdf_metadata_check.py -s ../tests/input_files/settings/marbl_with_ciso.settings)
+    (set -x ; ./netcdf_metadata_check.py -s ${MARBL_INPUTDIR}/settings/marbl_with_ciso.settings)
     STATUS=$(check_return $?)
     print_status "netCDF metadata check (ciso)" >> ${RESULTS_CACHE}
   fi
 
   # Initialize MARBL (with ciso tracers), compute surface fluxes and interior tendencies in mks instead of cgs
   cd ${MARBL_ROOT}/tests/regression_tests/call_compute_subroutines
-  (set -x ; ./call_compute_subroutines.py -s ${MARBL_ROOT}/tests/input_files/settings/marbl_with_ciso.settings -u mks)
+  (set -x ; ./call_compute_subroutines.py -s ${MARBL_INPUTDIR}/settings/marbl_with_ciso.settings -u mks)
   STATUS=$(check_return $?)
-  print_status "call_compute_subroutines.py -s ${MARBL_ROOT}/tests/input_files/settings/marbl_with_ciso.settings -u mks" >> ${RESULTS_CACHE}
+  print_status "call_compute_subroutines.py -s ${MARBL_INPUTDIR}/settings/marbl_with_ciso.settings -u mks" >> ${RESULTS_CACHE}
 
   if [ "${STATUS}" == "PASS" ]; then
     cd ${MARBL_ROOT}/MARBL_tools
-    BASE_ROOT=${MARBL_ROOT}/tests/input_files/baselines
+    BASE_ROOT=${MARBL_INPUTDIR}/baselines
     HIST_ROOT=${MARBL_ROOT}/tests/regression_tests/call_compute_subroutines
     BASELINE=${BASE_ROOT}/call_compute_subroutines.history_with_ciso.nc
     (set -x ; ./netcdf_comparison.py -b ${BASELINE} -n ${HIST_ROOT}/history_1inst.nc --strict loose)
@@ -448,7 +449,7 @@ if [[ ${RUN_CHECK} -eq 1 ]] && [[ "${STATUS}" == "PASS" ]]; then
     STATUS=$(check_return $?)
     print_status "netCDF Comparison (5 inst vs 1 inst, mks)" >> ${RESULTS_CACHE}
 
-    BASE_ROOT=${MARBL_ROOT}/tests/input_files/baselines
+    BASE_ROOT=${MARBL_INPUTDIR}/baselines
     BASELINE=${BASE_ROOT}/call_compute_subroutines.history.nc
     (set -x ; ./netcdf_comparison.py -b ${BASELINE} -n ${HIST_ROOT}/history_1inst.nc --strict loose)
     STATUS=$(check_return $?)
