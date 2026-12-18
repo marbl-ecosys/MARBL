@@ -79,14 +79,14 @@ if __name__ == "__main__":
     # Parse command line arguments
     args = _parse_args()
 
-    with open(args.settings_output, encoding='utf-8') as file_in:
+    with open(args.settings_output, encoding="utf-8") as file_in:
         yaml_in = yaml.safe_load(file_in)
 
     DefaultSettings = MARBL_settings_class(args.default_settings_file,
                                            "settings_file",
                                            grid=None,
                                            input_file=None,
-                                           unit_system='cgs'
+                                           unit_system="cgs"
                                           )
 
     error_found = False
@@ -95,32 +95,32 @@ if __name__ == "__main__":
             if varname in yaml_in:
                 fortran_dict = yaml_in.pop(varname)
                 json_dict = {}
-                for keys in ['units', 'longname']:
-                    json_dict[keys] = DefaultSettings.settings_dict[varname]['attrs'][keys]
+                for keys in ["units", "longname"]:
+                    json_dict[keys] = DefaultSettings.settings_dict[varname]["attrs"][keys]
                 if varname == "particulate_flux_ref_depth":
                     # particulate_flux_ref_depth is a special case -- it is defined in JSON in m
                     # because, regardless of cgs vs mks, we want variables like FOO_100m
-                    # DefaultSettings converts it to cm for cgs, but the Fortran keeps it in 'm'
-                    json_dict['units'] = 'm'
-                if fortran_dict['units'] != json_dict['units']:
-                    logger.info(f'Variable {varname} has units "{fortran_dict["units"]}"' +
-                                f' in Fortran and "{json_dict["units"]}" in JSON')
+                    # DefaultSettings converts it to cm for cgs, but the Fortran keeps it in "m"
+                    json_dict["units"] = "m"
+                if fortran_dict["units"] != json_dict["units"]:
+                    logger.info(f"Variable {varname} has units '{fortran_dict['units']}'" +  # pylint: disable=inconsistent-quotes
+                                f" in Fortran and '{json_dict['units']}' in JSON")           # pylint: disable=inconsistent-quotes
                     error_found = True
-                if fortran_dict['longname'] != json_dict['longname']:
-                    logger.info(f'Variable {varname} has longname "{fortran_dict["longname"]}"' +
-                                f' in Fortran and "{json_dict["longname"]}" in JSON')
+                if fortran_dict["longname"] != json_dict["longname"]:
+                    logger.info(f"Variable {varname} has longname '{fortran_dict['longname']}'" +  # pylint: disable=inconsistent-quotes
+                                f" in Fortran and '{json_dict['longname']}' in JSON")              # pylint: disable=inconsistent-quotes
                     error_found = True
             else:
-                logger.info('Variable %s not found in MARBL output', varname)
+                logger.info("Variable %s not found in MARBL output", varname)
                 error_found = True
     if len(yaml_in) > 0:
-        logger.info('The following variables were defined in Fortran but not JSON:')
+        logger.info("The following variables were defined in Fortran but not JSON:")
         for varname in yaml_in:
-            logger.info('* %s', varname)
+            logger.info("* %s", varname)
         error_found = True
 
     if error_found:
-        logger.error('Differences found between JSON and Fortran metadata!')
+        logger.error("Differences found between JSON and Fortran metadata!")
         abort(1)
     else:
-        logger.info('No differences found between JSON and Fortran metadata')
+        logger.info("No differences found between JSON and Fortran metadata")

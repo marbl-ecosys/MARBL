@@ -28,12 +28,12 @@ import logging
 
 # Store default values of rtol, atol, and thres in a global dictionary
 # to make it easy to update the default values if necessary
-DEFAULT_TOLS = {'rtol' : 1e-8, 'atol' : 1e-16, 'thres' : 1e-16}
+DEFAULT_TOLS = {"rtol" : 1e-8, "atol" : 1e-16, "thres" : 1e-16}
 
 ##################
 
-def ds_comparison(ds_base, ds_new, rtol=DEFAULT_TOLS['rtol'], atol=DEFAULT_TOLS['atol'],
-                  thres=DEFAULT_TOLS['thres']):
+def ds_comparison(ds_base, ds_new, rtol=DEFAULT_TOLS["rtol"], atol=DEFAULT_TOLS["atol"],
+                  thres=DEFAULT_TOLS["thres"]):
     """
         Compare baseline to new_file using xarray
         Will pass if two files are within specified tolerance
@@ -132,28 +132,28 @@ def _reduce_to_matching_variables(ds_base, ds_new):
 
 def _get_conversion_factor(ds_base, ds_new, var):
     unit_conversion = {key: {} for key in
-                       ['cm/s', 'cm','nmol/cm^3',  'nmol/cm^3/s', 'nmol/cm^2/s',
-                        '(nmol/cm^3)^-1 s^-1', 'g/cm^3/s', 'g/cm^2/s', 'meq/m^3', 'meq/m^3/s',
-                        'neq/cm^2/s', 'meq/m^3 cm/s', 'mg/m^3 cm/s']}
-    unit_conversion['cm/s']['m/s'] = 0.01 # cm/s -> m/s
-    unit_conversion['cm']['m'] = 0.01 # cm -> m
-    unit_conversion['nmol/cm^3']['mmol/m^3'] = 1 # nmol/cm^3 -> mmol/m^3
-    unit_conversion['nmol/cm^3/s']['mmol/m^3/s'] = 1 # nmol/cm^3/s -> mmol/m^3/s
-    unit_conversion['nmol/cm^2/s']['mmol/m^2/s'] = 0.01 # nmol/cm^2/s -> mmol/m^2/s
-    unit_conversion['(nmol/cm^3)^-1 s^-1']['(mmol/m^3)^-1 s^-1'] = 1 # same as nmol/cm^3 -> mmol/m^3
-    unit_conversion['g/cm^3/s']['kg/m^3/s'] = 1000 # g/cm^3/s -> kg/m^3/s
-    unit_conversion['g/cm^2/s']['kg/m^2/s'] = 10 # g/cm^2/s -> kg/m^2/s
-    unit_conversion['meq/m^3']['neq/cm^3'] = 1 # meq/m^3 -> neq/cm^3
-    unit_conversion['meq/m^3/s']['neq/cm^3/s'] = 1 # meq/m^3/s -> neq/cm^3/s
-    unit_conversion['neq/cm^2/s']['meq/m^2/s'] = 0.01 # meq/m^3 cm/s -> meq/m^2/s
-    unit_conversion['meq/m^3 cm/s']['neq/cm^2/s'] = 1 # meq/m^3 cm/s -> neq/cm^2/s
-    unit_conversion['meq/m^3 cm/s']['meq/m^2/s'] = 0.01 # meq/m^3 cm/s -> meq/m^2/s
-    unit_conversion['mg/m^3 cm/s']['mg/m^2/s'] = 0.01 # mg/m^3 cm/s -> mg/m^2/s
+                       ["cm/s", "cm","nmol/cm^3",  "nmol/cm^3/s", "nmol/cm^2/s",
+                        "(nmol/cm^3)^-1 s^-1", "g/cm^3/s", "g/cm^2/s", "meq/m^3", "meq/m^3/s",
+                        "neq/cm^2/s", "meq/m^3 cm/s", "mg/m^3 cm/s"]}
+    unit_conversion["cm/s"]["m/s"] = 0.01 # cm/s -> m/s
+    unit_conversion["cm"]["m"] = 0.01 # cm -> m
+    unit_conversion["nmol/cm^3"]["mmol/m^3"] = 1 # nmol/cm^3 -> mmol/m^3
+    unit_conversion["nmol/cm^3/s"]["mmol/m^3/s"] = 1 # nmol/cm^3/s -> mmol/m^3/s
+    unit_conversion["nmol/cm^2/s"]["mmol/m^2/s"] = 0.01 # nmol/cm^2/s -> mmol/m^2/s
+    unit_conversion["(nmol/cm^3)^-1 s^-1"]["(mmol/m^3)^-1 s^-1"] = 1 # same as nmol/cm^3 -> mmol/m^3
+    unit_conversion["g/cm^3/s"]["kg/m^3/s"] = 1000 # g/cm^3/s -> kg/m^3/s
+    unit_conversion["g/cm^2/s"]["kg/m^2/s"] = 10 # g/cm^2/s -> kg/m^2/s
+    unit_conversion["meq/m^3"]["neq/cm^3"] = 1 # meq/m^3 -> neq/cm^3
+    unit_conversion["meq/m^3/s"]["neq/cm^3/s"] = 1 # meq/m^3/s -> neq/cm^3/s
+    unit_conversion["neq/cm^2/s"]["meq/m^2/s"] = 0.01 # meq/m^3 cm/s -> meq/m^2/s
+    unit_conversion["meq/m^3 cm/s"]["neq/cm^2/s"] = 1 # meq/m^3 cm/s -> neq/cm^2/s
+    unit_conversion["meq/m^3 cm/s"]["meq/m^2/s"] = 0.01 # meq/m^3 cm/s -> meq/m^2/s
+    unit_conversion["mg/m^3 cm/s"]["mg/m^2/s"] = 0.01 # mg/m^3 cm/s -> mg/m^2/s
 
     conversion_factor = 1.
-    if('units' in ds_base[var].attrs and ds_new[var].attrs):
-        old_units = ds_base[var].attrs['units']
-        new_units = ds_new[var].attrs['units']
+    if("units" in ds_base[var].attrs and ds_new[var].attrs):
+        old_units = ds_base[var].attrs["units"]
+        new_units = ds_new[var].attrs["units"]
         if old_units != new_units:
             found=False
             if new_units in unit_conversion and old_units in unit_conversion[new_units]:
@@ -164,7 +164,7 @@ def _get_conversion_factor(ds_base, ds_new, var):
                     conversion_factor = 1. / unit_conversion[old_units][new_units]
                     found = True
             if not found:
-                raise KeyError(f'Can not convert from {new_units} to {old_units} for {var}')
+                raise KeyError(f"Can not convert from {new_units} to {old_units} for {var}")
     return conversion_factor
 
 def _variable_check_loose(ds_base, ds_new, rtol, atol, thres):
@@ -181,30 +181,30 @@ def _variable_check_loose(ds_base, ds_new, rtol, atol, thres):
     """
     import numpy as np
 
-    error_checking = {'var_check_count': 0}
+    error_checking = {"var_check_count": 0}
     common_vars = list(set(ds_base.variables) & set(ds_new.variables))
     common_vars.sort()
 
     for var in common_vars:
-        error_checking['messages'] = []
+        error_checking["messages"] = []
 
         # (0) Update units of new file to match baseline
         conversion_factor = _get_conversion_factor(ds_base, ds_new, var)
 
         # (1) Are NaNs in the same place?
-        if var.lower() == 'time':
+        if var.lower() == "time":
             continue
         mask = np.isfinite(ds_base[var].data)
         if np.any(mask ^ np.isfinite(ds_new[var].data)):
-            error_checking['messages'].append('NaNs are not in same place')
+            error_checking["messages"].append("NaNs are not in same place")
 
         # (2) compare everywhere that baseline is 0
         if np.any(np.where(ds_base[var].data[mask] == 0,
                            np.abs(ds_new[var].data[mask]) > atol,
                            False)):
-            error_checking['messages'].append(
-                'Baseline is 0 at some indices where abs value ' +
-                f'of new data is larger than {atol}')
+            error_checking["messages"].append(
+                "Baseline is 0 at some indices where abs value " +
+                f"of new data is larger than {atol}")
 
         # (3i) Compare everywhere that 0 < |baseline| <= thres
         base_data = np.where((ds_base[var].data[mask] != 0) &
@@ -215,7 +215,7 @@ def _variable_check_loose(ds_base, ds_new, rtol, atol, thres):
                             conversion_factor*ds_new[var].data[mask], 0)
         abs_err = np.abs(new_data - base_data)
         if np.any(abs_err > atol):
-            error_checking['messages'].append(
+            error_checking["messages"].append(
                 f"Max absolute error ({np.max(abs_err)}) exceeds {atol}")
 
         # (3ii) Compare everywhere that |baseline| is > thres
@@ -229,17 +229,17 @@ def _variable_check_loose(ds_base, ds_new, rtol, atol, thres):
         if np.any(rel_err > rtol):
             if rtol == 0:
                 abs_err = np.abs(new_data - base_data)
-                error_checking['messages'].append(
+                error_checking["messages"].append(
                     "Values are not the same everywhere\n"
                     f"    Max relative error: {np.max(rel_err)}\n"
                     f"    Max absolute error: {np.max(abs_err)}")
             else:
-                error_checking['messages'].append(
+                error_checking["messages"].append(
                     f"Max relative error ({np.max(rel_err)}) exceeds {rtol}")
 
-        error_checking['var_check_count'] += _report_errs(var, error_checking['messages'])
+        error_checking["var_check_count"] += _report_errs(var, error_checking["messages"])
 
-    return error_checking['var_check_count']>0
+    return error_checking["var_check_count"]>0
 
 ##################
 
@@ -248,7 +248,7 @@ def _compute_rel_err(da_base, base_data, new_data, mask):
     # note the assumption that column is first dimension
     import numpy as np
 
-    if 'num_levels' in da_base.dims:
+    if "num_levels" in da_base.dims:
         # For variables with a depth dimension, we use a 3-point stencil in depth to find the
         # maximum value of the baseline value to use in the denominator of the relative error.
         # For the top (bottom) of the column, we use a 2-point stencil with the value
@@ -288,27 +288,27 @@ def _parse_args():
                                      formatter_class=argparse.ArgumentDefaultsHelpFormatter)
 
     # Baseline for comparison
-    parser.add_argument('-b', '--baseline', action='store', dest='baseline', required=True,
-                        help='Baseline for comparison')
+    parser.add_argument("-b", "--baseline", action="store", dest="baseline", required=True,
+                        help="Baseline for comparison")
 
     # File to compare to baseline
-    parser.add_argument('-n', '--new-file', action='store', dest='new_file', required=True,
+    parser.add_argument("-n", "--new-file", action="store", dest="new_file", required=True,
                         help="File to compare to baseline")
 
     # Tolerances
-    parser.add_argument('--strict', choices=['exact', 'loose'], required=True,
+    parser.add_argument("--strict", choices=["exact", "loose"], required=True,
                         help="Should files be bit-for-bit [exact] or within some tolerance [loose]")
 
-    parser.add_argument('-r', '--rtol', action='store', dest='rtol',
-                        default=DEFAULT_TOLS['rtol'], type=float,
+    parser.add_argument("-r", "--rtol", action="store", dest="rtol",
+                        default=DEFAULT_TOLS["rtol"], type=float,
                         help="Maximum allowable relative tolerance (only if strict=loose)")
 
-    parser.add_argument('-a', '--atol', action='store', dest='atol',
-                        default=DEFAULT_TOLS['atol'], type=float,
+    parser.add_argument("-a", "--atol", action="store", dest="atol",
+                        default=DEFAULT_TOLS["atol"], type=float,
                         help="Maximum allowable absolute tolerance (only if strict=loose)")
 
-    parser.add_argument('-t', '--thres', action='store', dest='thres',
-                        default=DEFAULT_TOLS['thres'], type=float,
+    parser.add_argument("-t", "--thres", action="store", dest="thres",
+                        default=DEFAULT_TOLS["thres"], type=float,
                         help="Threshold to switch from abs tolerance to rel (only if strict=loose)")
 
     return parser.parse_args()
@@ -319,20 +319,20 @@ if __name__ == "__main__":
     import os
 
     # Set up logging
-#    logging.basicConfig(format='%(levelname)s (%(funcName)s): %(message)s', level=logging.INFO)
-    logging.basicConfig(format='%(message)s', level=logging.INFO)
+#    logging.basicConfig(format="%(levelname)s (%(funcName)s): %(message)s", level=logging.INFO)
+    logging.basicConfig(format="%(message)s", level=logging.INFO)
     LOGGER = logging.getLogger(__name__)
 
     args = _parse_args()
     ds_base_in, ds_new_in = _open_files(args.baseline, args.new_file)
-    loose_check = args.strict == 'loose'
+    loose_check = args.strict == "loose"
     if loose_check:
         rtol_loc = args.rtol
         atol_loc = args.atol
         thres_loc = args.thres
     else:
         rtol_loc = 0
-        atol_loc = DEFAULT_TOLS['atol']
+        atol_loc = DEFAULT_TOLS["atol"]
         thres_loc = 0
 
     header_fail_loc, comp_fail = ds_comparison(ds_base_in, ds_new_in, rtol_loc, atol_loc, thres_loc)

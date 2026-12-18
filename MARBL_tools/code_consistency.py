@@ -59,7 +59,7 @@ class ConsistencyTestClass(object):
         """
         Log any lines containing hard tabs
         """
-        test_desc = 'Check for hard tabs'
+        test_desc = "Check for hard tabs"
         self.init_log(test_desc)
         tab="\t"
         if tab in line:
@@ -71,7 +71,7 @@ class ConsistencyTestClass(object):
         """
         Log any lines containing trailing whitespace
         """
-        test_desc = 'Check for trailing white space'
+        test_desc = "Check for trailing white space"
         self.init_log(test_desc)
         full_line_len = len(line)
         no_trailing_space_len = len(line.rstrip(" "))
@@ -88,7 +88,7 @@ class ConsistencyTestClass(object):
         Log any lines exceeding max_len
         Currently ignores comment characters / anything following
         """
-        test_desc = 'Check length of lines'
+        test_desc = "Check length of lines"
         self.init_log(test_desc)
         line_len = len(line.split(comment_char)[0].rstrip(" "))
         if line_len > max_len:
@@ -108,7 +108,7 @@ class ConsistencyTestClass(object):
         Note that at some point we may want to remove "save" altogether,
         since it is implicit in a module
         """
-        test_desc = 'Check for case sensitive statements'
+        test_desc = "Check for case sensitive statements"
         self.init_log(test_desc)
         statements = ["implicit none", "public", "private", "save"]
         # ignore comments, and strip all white space
@@ -129,7 +129,7 @@ class ConsistencyTestClass(object):
         * end do
         * end module
         """
-        test_desc = 'Check for spaces in statements'
+        test_desc = "Check for spaces in statements"
         self.init_log(test_desc)
         statements = ["elseif", "endif", "elsewhere", "endwhere", "enddo", "endmodule"]
         # ignore comments, and strip all white space
@@ -145,7 +145,7 @@ class ConsistencyTestClass(object):
         """
         All Fortran strings should appear as 'string', not "string"
         """
-        test_desc = 'Check for double quotes in statements'
+        test_desc = "Check for double quotes in statements"
         self.init_log(test_desc)
         if '"' in line:
             self.logs[test_desc].append(f"{file_and_line}: {line}")
@@ -162,9 +162,9 @@ class ConsistencyTestClass(object):
         * ==, not .eq.
         * /=, not .ne.
         """
-        test_desc = 'Check for unwanted logical operators'
+        test_desc = "Check for unwanted logical operators"
         self.init_log(test_desc)
-        operators = ['.ge.', '.gt.', '.le.', '.lt.', '.eq.', '.ne.']
+        operators = [".ge.", ".gt.", ".le.", ".lt.", ".eq.", ".ne."]
         for operator in operators:
             if operator in line:
                 self.logs[test_desc].append(f"{file_and_line}: {line}")
@@ -176,7 +176,7 @@ class ConsistencyTestClass(object):
         """
         Make sure all real numbers are cast as r8
         """
-        test_desc = 'Check for r8'
+        test_desc = "Check for r8"
         self.init_log(test_desc)
         import re
         # Looking for decimal numbers that do not end in _r8
@@ -198,7 +198,7 @@ class ConsistencyTestClass(object):
         # 5. (?!\d+|_|[eE]) -- do not match a decimal, an underscore, an e,
         #    or an E
         #    [regex refers to this as a negative lookahead]
-        regex = r'(?<!\w)\d+\.(\d+[eE]([+-])?)?\d+(?!\d+|_|[eE])'
+        regex = r"(?<!\w)\d+\.(\d+[eE]([+-])?)?\d+(?!\d+|_|[eE])"
         valid = re.compile(regex)
         if valid.search(line_without_comments):
             self.logs[test_desc].append(f"{file_and_line}: {line}")
@@ -212,12 +212,12 @@ if __name__ == "__main__":
     #   possible because it appears in the output if you run this script with
     #   the "-h" option
     SCRIPT_DIR = os.path.dirname(sys.argv[0])
-    if SCRIPT_DIR == '.':
-        MARBL_ROOT = '..'
-    elif SCRIPT_DIR.endswith('MARBL_tools'):
+    if SCRIPT_DIR == ".":
+        MARBL_ROOT = ".."
+    elif SCRIPT_DIR.endswith("MARBL_tools"):
         MARBL_ROOT = SCRIPT_DIR[:-12]
     else:
-        MARBL_ROOT = os.path.join(SCRIPT_DIR, '..')
+        MARBL_ROOT = os.path.join(SCRIPT_DIR, "..")
 
     fortran_files = []
     python_files = []
@@ -229,7 +229,7 @@ if __name__ == "__main__":
                 python_files.append(os.path.join(root, thisfile))
 
     # Use logging to write messages to stdout
-    logging.basicConfig(format='%(message)s', level=logging.DEBUG)
+    logging.basicConfig(format="%(message)s", level=logging.DEBUG)
     LOGGER = logging.getLogger(__name__)
 
     Tests = ConsistencyTestClass()
