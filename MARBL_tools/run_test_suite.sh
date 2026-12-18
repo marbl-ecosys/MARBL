@@ -33,7 +33,7 @@ function print_status() {
 # Global Vars #
 ###############
 
-MARBL_ROOT=`(cd ..; pwd -P)`
+MARBL_ROOT=`git rev-parse --show-toplevel`
 MARBL_INPUTDIR="${MARBL_ROOT}/tests/input_files"
 RESULTS_CACHE=${MARBL_ROOT}/MARBL_tools/.test_suite.cache
 FAILURE_CACHE=${MARBL_ROOT}/MARBL_tools/.test_suite.failures.cache
