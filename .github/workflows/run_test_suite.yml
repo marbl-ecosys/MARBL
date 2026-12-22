@@ -4,9 +4,6 @@ jobs:
   MARBL-Testing:
     runs-on: ubuntu-latest
 
-    env:
-        MARBL_FCFLAGS: -fno-tree-vectorize
-
     strategy:
         fail-fast: false
         matrix:
@@ -34,6 +31,8 @@ jobs:
           sudo apt-get update
           sudo apt install make gfortran netcdf-bin libnetcdf-dev libnetcdff-dev openmpi-bin libopenmpi-dev
           printenv
+          grep "model name" /proc/cpuinfo
+          uname -a
 
       - name: Setup python environment
         run: |

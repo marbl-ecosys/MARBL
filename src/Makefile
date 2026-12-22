@@ -2,6 +2,7 @@
 extension = .F90
 
 USEMPI=FALSE
+VECTORIZE=TRUE
 
 ###############################################
 # DEFINE VARIOUS DIRECTORIES NEEDED FOR BUILD #
@@ -84,6 +85,14 @@ ifeq ($(USEMPI),TRUE)
   override FC = mpif90
 endif
 
+########################################
+# TURN OFF VECTORIZATION IF NOT WANTED #
+########################################
+
+ifeq ($(VECTORIZE),FALSE)
+	GNU_FCFLAGS = -fno-tree-vectorize
+endif
+
 #########################
 # DEPENDENCY GENERATION #
 #########################
@@ -108,7 +117,7 @@ all : gnu
 
 .PHONY: gnu
 gnu:
-	$(MAKE) -f $(MAKE_DIR)/Makefile $(LIB_DIR)/libmarbl-gnu$(MPISUF).a USE_DEPS=TRUE FC=gfortran FCFLAGS="-Wall -Wextra -Wno-compare-reals -Werror -O2 -ffree-form ${MARBL_FCFLAGS} -J $(OBJ_DIR)/gnu$(MPISUF) -cpp" OBJ_DIR=$(OBJ_DIR)/gnu$(MPISUF) INC_DIR=$(INC_DIR)/gnu$(MPISUF)
+	$(MAKE) -f $(MAKE_DIR)/Makefile $(LIB_DIR)/libmarbl-gnu$(MPISUF).a USE_DEPS=TRUE FC=gfortran FCFLAGS="-Wall -Wextra -Wno-compare-reals -Werror -O2 -ffree-form ${GNU_FCFLAGS} -J $(OBJ_DIR)/gnu$(MPISUF) -cpp" OBJ_DIR=$(OBJ_DIR)/gnu$(MPISUF) INC_DIR=$(INC_DIR)/gnu$(MPISUF)
 
 .PHONY: intel
 intel:
