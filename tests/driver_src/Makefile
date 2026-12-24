@@ -30,6 +30,8 @@ EXE_DIR = $(realpath $(MAKE_DIR)/../driver_exe)
 LIB_SRC_DIR = $(realpath $(MAKE_DIR)/../../src)
 EXE_SRC_DIR = $(realpath $(MAKE_DIR)/.)
 
+VECTORIZE=TRUE
+
 ###################################################
 # ERROR CHECKING: MAKE SURE ALL DIRECTORIES EXIST #
 ###################################################
@@ -145,6 +147,14 @@ OBJS = marbl_mpi_mod.o                      \
 
 MODS = marbl_mpi_mod.mod
 
+########################################
+# TURN OFF VECTORIZATION IF NOT WANTED #
+########################################
+
+ifeq ($(VECTORIZE),FALSE)
+	GNU_FCFLAGS = -fno-tree-vectorize
+endif
+
 ###########
 # TARGETS #
 ###########
@@ -155,7 +165,7 @@ all: gnu
 
 .PHONY: gnu
 gnu:
-	$(MAKE) -f $(MAKE_DIR)/Makefile $(EXE) COMP_NAME=gnu$(MPISUF) FC=gfortran FCFLAGS="-g -Wall -Wextra -Wno-compare-reals -Werror -O2 -ffree-form -cpp -finit-real=snan -ffpe-trap=invalid ${MARBL_FCFLAGS}" INC="-J $(OBJ_ROOT)/gnu$(MPISUF)" INC2="-J $(OBJ_ROOT)/gnu$(MPISUF)/driver"
+	$(MAKE) -f $(MAKE_DIR)/Makefile $(EXE) COMP_NAME=gnu$(MPISUF) FC=gfortran FCFLAGS="-g -Wall -Wextra -Wno-compare-reals -Werror -O2 -ffree-form -cpp -finit-real=snan -ffpe-trap=invalid ${GNU_FCFLAGS}" INC="-J $(OBJ_ROOT)/gnu$(MPISUF)" INC2="-J $(OBJ_ROOT)/gnu$(MPISUF)/driver"
 
 .PHONY: intel
 intel:

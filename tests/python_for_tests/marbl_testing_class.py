@@ -18,6 +18,7 @@ class MARBL_testcase(object):
     self._hostname = None
     self._namelist_file = None
     self._settings_file = None
+    self._vectorize = None
     self._mpitasks = 0
     self._marbl_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 
@@ -66,6 +67,9 @@ class MARBL_testcase(object):
 
     parser.add_argument('-u', '--unit_system', action='store', dest='unit_system',
                         default='cgs', choices=['cgs', 'mks'], help='unit system for MARBL')
+
+    parser.add_argument('--no-vectorize', action='store_false', dest='vectorize',
+                        help='disable compiler use of vectorized intrinsic functions')
 
     if not RequireNetCDF:
       parser.add_argument('--netcdf', action='store_true', help='build with netcdf')
@@ -132,6 +136,7 @@ class MARBL_testcase(object):
     self._namelist_file = args.namelist_file
     self._unit_system = args.unit_system
     self._mpitasks = int(args.mpitasks)
+    self._vectorize = args.vectorize
     sys.stdout.flush()
 
     if HasPause:
@@ -160,6 +165,8 @@ class MARBL_testcase(object):
     makecmd = 'make %s' % loc_compiler
     if self._mpitasks > 0:
       makecmd += ' USEMPI=TRUE'
+    if not self._vectorize:
+      makecmd += ' VECTORIZE=FALSE'
     status_code = sh_command('cd %s; %s' % (src_dir, makecmd))
     if status_code != 0:
         logging.error("ERROR building MARBL library")
@@ -183,6 +190,8 @@ class MARBL_testcase(object):
       makecmd += ' USE_NETCDF=TRUE'
     if self._mpitasks > 0:
       makecmd += ' USEMPI=TRUE'
+    if not self._vectorize:
+      makecmd += ' VECTORIZE=FALSE'
     status_code = sh_command('cd %s; %s' % (drv_dir, makecmd))
     if status_code != 0:
         logging.error("ERROR building MARBL stand-alone driver")

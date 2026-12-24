@@ -415,24 +415,24 @@ if [[ ${RUN_CHECK} -eq 1 ]] && [[ "${STATUS}" == "PASS" ]]; then
 
   # Initialize MARBL, compute surface fluxes and interior tendencies in mks instead of cgs
   cd ${MARBL_ROOT}/tests/regression_tests/call_compute_subroutines
-  (set -x ; ./call_compute_subroutines.py --unit_system mks)
+  (set -x ; ./call_compute_subroutines.py --clean ; ./call_compute_subroutines.py --no-vectorize --unit_system mks)
   STATUS=$(check_return $?)
-  print_status "call_compute_subroutines.py --unit_system mks" >> ${RESULTS_CACHE}
+  print_status "call_compute_subroutines.py --no-vectorize --unit_system mks" >> ${RESULTS_CACHE}
 
   # Same test, but with num_inst = 2 instead of 1
   if [ "${STATUS}" == "PASS" ]; then
     cd ${MARBL_ROOT}/tests/regression_tests/call_compute_subroutines
-    (set -x ; ./call_compute_subroutines.py --unit_system mks -n test_2inst.nml)
+    (set -x ; ./call_compute_subroutines.py --no-vectorize --unit_system mks -n test_2inst.nml)
     STATUS=$(check_return $?)
-    print_status "call_compute_subroutines.py --unit_system mks -n test_2inst.nml" >> ${RESULTS_CACHE}
+    print_status "call_compute_subroutines.py --no-vectorize --unit_system mks -n test_2inst.nml" >> ${RESULTS_CACHE}
   fi
 
   # Same test, but with num_inst = 5 instead of 1 or 2
   if [ "${STATUS}" == "PASS" ]; then
     cd ${MARBL_ROOT}/tests/regression_tests/call_compute_subroutines
-    (set -x ; ./call_compute_subroutines.py --unit_system mks -n test_5inst.nml)
+    (set -x ; ./call_compute_subroutines.py --no-vectorize --unit_system mks -n test_5inst.nml)
     STATUS=$(check_return $?)
-    print_status "call_compute_subroutines.py --unit_system mks -n test_5inst.nml" >> ${RESULTS_CACHE}
+    print_status "call_compute_subroutines.py --no-vectorize --unit_system mks -n test_5inst.nml" >> ${RESULTS_CACHE}
   fi
 
   # Compare 1-inst, 2-inst and 5-inst output
